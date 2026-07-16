@@ -107,6 +107,8 @@
   #title button:hover{background:var(--gild);color:var(--void)}
   #title .mini{font-size:12px;letter-spacing:.1em;border:none;color:var(--bone-dim);padding:6px}
   #title .mini:hover{background:none;color:var(--gild)}
+  #title .endings{margin-top:26px;font-size:12px;color:var(--bone-dim);
+    letter-spacing:.15em;line-height:2;text-align:center}
   .endcard{text-align:center;line-height:2.1}
   @media(prefers-reduced-motion:reduce){#bg,#grain{animation:none}}
 </style>
@@ -132,8 +134,10 @@
     <h1>牧羊少年<br>奇幻之旅</h1>
     <div class="btns">
       <button id="startBtn">开 始</button>
+      <button id="contBtn" style="display:none"></button>
       <button class="mini" id="jumpBtn">跳幕测试 ▾</button>
     </div>
+    <div class="endings" id="endings"></div>
   </div>
 </div>
 <script>
@@ -1371,6 +1375,8 @@ function endAct(actNum){
 /* 结局判定 */
 function doEnding(){
   setBG("church","废弃的教堂");
+  unlockEnding(G.belief>=3?"faith":(G.belief<=-2?"doubt":"open"));
+  clearCheckpoint();   // 通关后「再玩一次」应从头开始
   let title, body, name;
   if(G.belief>=3){
     name="【天命 · 圆满】你信了一路，宇宙也兑现了一路。";
@@ -1423,9 +1429,60 @@ function finalCard(name){
   $("cont").classList.remove("show");
 }
 
+/* ─────────── 进度保存 + 结局收集（localStorage）─────────── */
+const SAVE_KEY="alchemist_checkpoint", END_KEY="alchemist_endings";
+
+function saveCheckpoint(actKey){
+  try{
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      act:actKey, belief:G.belief, stonesUsed:G.stonesUsed,
+      hasStones:G.hasStones, flags:G.flags
+    }));
+  }catch(e){/* 隐私模式等场景下静默降级 */}
+}
+function loadCheckpoint(){
+  try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)); return (d&&ACTS[d.act])?d:null; }
+  catch(e){ return null; }
+}
+function clearCheckpoint(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
+const ENDING_NAMES={faith:"天命 · 圆满", doubt:"天命 · 祛魅", open:"天命 · 两可"};
+function unlockEnding(id){
+  try{
+    const s=new Set(JSON.parse(localStorage.getItem(END_KEY)||"[]"));
+    s.add(id);
+    localStorage.setItem(END_KEY, JSON.stringify([...s]));
+  }catch(e){}
+}
+function renderTitleMeta(){
+  const cp=loadCheckpoint(), btn=$("contBtn");
+  if(cp){
+    const n={act1:"一",act2:"二",act3:"三",act4:"四",act5:"五"}[cp.act]||"一";
+    btn.textContent=`继 续 · 第${n}幕`;
+    btn.style.display="";
+    btn.onclick=()=>{
+      G.belief=cp.belief||0; G.stonesUsed=cp.stonesUsed||0;
+      G.hasStones=cp.hasStones!==false; G.flags=cp.flags||{};
+      $("title").classList.add("gone");
+      setTimeout(()=>startAct(cp.act),250);
+    };
+  } else btn.style.display="none";
+
+  let got=[]; try{ got=JSON.parse(localStorage.getItem(END_KEY)||"[]"); }catch(e){}
+  const marks=Object.entries(ENDING_NAMES).map(([id,nm])=>
+    got.includes(id)
+      ? `<span style="color:var(--gild)">◆ ${nm}</span>`
+      : `<span>◇ ？？？</span>`
+  ).join("　");
+  $("endings").innerHTML = got.length
+    ? `天命的三种回答　${got.length} / 3<br>${marks}`
+    : "";
+}
+
 /* 启动某一幕 */
 function startAct(actKey){
   G.act=actKey; G.list=ACTS[actKey].slice(); G.i=0;
+  saveCheckpoint(actKey);
   G.typing=false; G.awaitChoice=false;
   // 清立绘
   $("sprite").classList.remove("show"); $("sprite").innerHTML="";
@@ -1451,6 +1508,9 @@ document.addEventListener("keydown",e=>{
 });
 
 $("startBtn").onclick=()=>{
+  // 全新开局：重置状态并清掉旧检查点
+  G.belief=0; G.stonesUsed=0; G.hasStones=true; G.flags={};
+  clearCheckpoint();
   $("title").classList.add("gone");
   setTimeout(()=>startAct("act1"),250);
 };
@@ -1466,6 +1526,7 @@ $("jumpBtn").onclick=()=>{
   }
 };
 renderStones();
+renderTitleMeta();
 </script>
 </body>
 </html>
