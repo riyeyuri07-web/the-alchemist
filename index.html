@@ -111,6 +111,35 @@
     letter-spacing:.15em;line-height:2;text-align:center}
   .endcard{text-align:center;line-height:2.1}
   @media(prefers-reduced-motion:reduce){#bg,#grain{animation:none}}
+
+  /* ── 竖屏（手机）适配：舞台竖向全屏，背景居中裁切，界面按手机尺寸重排 ──
+     置于样式表末尾，覆盖上方 16:9 的横屏规则；横屏行为完全不变 */
+  @media (orientation:portrait){
+    #vn{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
+      aspect-ratio:auto;box-shadow:none;touch-action:manipulation}
+    /* 立绘：按原图比例显示，约占屏高四成 */
+    #sprite,#sprite2{height:52%}
+    .ph-sprite{width:clamp(150px,44vw,240px);height:auto}
+    #sprite.left,#sprite2.left{left:32%}
+    #sprite.right,#sprite2.right{left:68%}
+    #bglabel{bottom:46%}
+    /* 标题页小字在窄屏收紧字距，避免溢出 */
+    #title .eyebrow{letter-spacing:.24em;font-size:10px}
+    /* 对话框 */
+    #dialogue{padding:18px 20px 34px}
+    #namebox{font-size:15px}
+    #text{font-size:16px;line-height:1.9;min-height:6em;max-width:none;text-align:left}
+    #cont{right:20px;bottom:10px}
+    /* 选项 */
+    #choices{gap:12px;padding:0 16px}
+    #choices .prompt{font-size:15px}
+    .choice{width:100%;font-size:15px;padding:14px 18px}
+    /* HUD 与提示 */
+    #hud{font-size:11px;padding:12px 16px;letter-spacing:.12em}
+    #toast{top:50px;right:14px;font-size:12px;max-width:70vw}
+    /* 结局卡在窄屏上留边 */
+    .endcard{font-size:.95em;padding:0 4px}
+  }
 </style>
 </head>
 <body>
