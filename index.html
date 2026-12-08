@@ -112,21 +112,71 @@
   .endcard{text-align:center;line-height:2.1}
   @media(prefers-reduced-motion:reduce){#bg,#grain{animation:none}}
 
+  /* ══ 黑白比亚兹莱版：象牙纸 + 纯黑，覆盖上方的沙漠金配色 ══ */
+  :root{--ink:#0d0d0d;--paper:#efe9da;--paper-dim:#8c8577}
+  #vn{background:var(--ink);overflow:clip}  /* 噪点层比舞台大，clip 防止点选项时整块被卷上去 */
+  #bg{image-rendering:auto;animation:none;transform:none}
+  #grain{opacity:.04}
+  #vignette{background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.35) 100%)}
+  #bglabel{color:var(--paper);opacity:.0}
+  /* 人物：竖版插画卡片，立在对话框上方 */
+  #sprite,#sprite2{bottom:31%;height:62%;transform:translateX(-50%) translateY(3%)}
+  #sprite.show,#sprite2.show{transform:translateX(-50%) translateY(0)}
+  .ph-sprite{height:100%;width:auto;aspect-ratio:3/4;image-rendering:auto;filter:none;
+    background:var(--paper);padding:6px;border:1px solid var(--ink);
+    outline:1px solid var(--paper);outline-offset:3px;box-shadow:0 0 0 4px var(--ink),0 10px 40px rgba(0,0,0,.6)}
+  /* 对话框：象牙纸面板，黑字，双线框 */
+  #dialogue{left:3%;right:3%;bottom:3%;min-height:24%;
+    padding:clamp(12px,1.8vw,22px) clamp(18px,3vw,40px) clamp(14px,2vw,26px);
+    background:var(--paper);color:var(--ink);
+    border:1px solid var(--ink);outline:1px solid var(--paper);outline-offset:3px;
+    box-shadow:0 0 0 4px var(--ink)}
+  #namebox{color:var(--ink)!important;font-weight:600;letter-spacing:.3em;text-shadow:none;
+    border-bottom:none;padding-bottom:0;margin-bottom:6px;font-size:clamp(13px,1.5vw,17px)}
+  #namebox::before{content:"❦ ";font-weight:400}
+  #text{color:var(--ink);text-shadow:none;max-width:none;min-height:3.8em}
+  #text .nar{color:#4a463e}
+  #text .gild,#text em{color:var(--ink);font-weight:600}
+  #cont{color:var(--ink);right:clamp(18px,3vw,40px);bottom:clamp(8px,1.2vw,14px);font-size:12px}
+  #cont.show{opacity:.55}
+  /* 选项 */
+  #choices{background:rgba(13,13,13,.78);backdrop-filter:none}
+  #choices .prompt{color:var(--paper)}
+  .choice{background:var(--paper);color:var(--ink);border:1px solid var(--ink);
+    outline:1px solid var(--paper);outline-offset:2px}
+  .choice::before{background:var(--ink)}
+  .choice.urim::before,.choice.thummim::before{background:var(--ink)}
+  .choice:hover,.choice:focus-visible{background:#fff;border-color:var(--ink);box-shadow:0 0 0 3px var(--ink)}
+  .choice .tag,.choice.urim .tag,.choice.thummim .tag{color:#5a554b}
+  /* 顶栏 */
+  #hud{background:none;color:var(--paper);text-shadow:0 0 4px #000,0 0 10px #000}
+  #hud .gem.u{background:var(--paper);box-shadow:0 0 0 1px var(--ink)}
+  #hud .gem.t{background:var(--ink);box-shadow:0 0 0 1px var(--paper)}
+  #toast{background:var(--paper);color:var(--ink);border-left:3px solid var(--ink)}
+  /* 标题页 */
+  #title{background:var(--ink)}
+  #title .eyebrow{color:var(--paper-dim)}
+  #title h1{color:var(--paper)}
+  #title button{border-color:var(--paper);color:var(--paper)}
+  #title button:hover{background:var(--paper);color:var(--ink)}
+  #title .mini{color:var(--paper-dim)} #title .mini:hover{color:var(--paper)}
+  #title .endings{color:var(--paper-dim)}
+
   /* ── 竖屏（手机）适配：舞台竖向全屏，背景居中裁切，界面按手机尺寸重排 ──
      置于样式表末尾，覆盖上方 16:9 的横屏规则；横屏行为完全不变 */
   @media (orientation:portrait){
     #vn{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;
       aspect-ratio:auto;box-shadow:none;touch-action:manipulation}
     /* 立绘：按原图比例显示，约占屏高四成 */
-    #sprite,#sprite2{height:52%}
-    .ph-sprite{width:clamp(150px,44vw,240px);height:auto}
+    #sprite,#sprite2{height:40%;bottom:34%}
+    .ph-sprite{height:100%;width:auto}
     #sprite.left,#sprite2.left{left:32%}
     #sprite.right,#sprite2.right{left:68%}
     #bglabel{bottom:46%}
     /* 标题页小字在窄屏收紧字距，避免溢出 */
     #title .eyebrow{letter-spacing:.24em;font-size:10px}
     /* 对话框 */
-    #dialogue{padding:18px 20px 34px}
+    #dialogue{padding:16px 18px 30px;left:3%;right:3%;bottom:2%}
     #namebox{font-size:15px}
     #text{font-size:16px;line-height:1.9;min-height:6em;max-width:none;text-align:left}
     #cont{right:20px;bottom:10px}
@@ -1204,21 +1254,26 @@ function setBG(key,label){
   const bg=$("bg");
   bg.style.opacity=0;
   setTimeout(()=>{
-    bg.style.backgroundImage = `url(${pixelScene(key)})`;
+    bg.style.backgroundImage = (key==="black") ? "none" : `url(img/${key}.jpg)`;
     bg.style.backgroundSize = "cover";
     bg.style.backgroundPosition = "center";
-    bg.style.imageRendering = "pixelated";
+    bg.style.imageRendering = "auto";
     bg.style.opacity=1;
     $("bglabel").textContent = (key==="black")?"":(label||"");
   },150);
 }
+
+/* 黑白插画：预加载全部背景和立绘，切场景时不闪白 */
+["church","stars","field","plaza","tangier","shop","caravan","desert","oasis","well","camp","pyramid","pyramid_night"]
+  .forEach(k=>{const i=new Image();i.src=`img/${k}.jpg`;});
+["s","king","gypsy","crystal","eng","fat","alch","thief"].forEach(k=>{const i=new Image();i.src=`img/sp_${k}.jpg`;});
 
 function showSprite(slot,key,pos){
   const node = slot===2 ? getSprite2() : $("sprite");
   if(!key || key==="voice"){ node.classList.remove("show"); node.innerHTML=""; return; }
   node.className = "" ; node.id = slot===2?"sprite2":"sprite";
   node.classList.add("show"); if(pos)node.classList.add(pos);
-  node.innerHTML = `<img class="ph-sprite" src="${pixelSprite(key)}" alt="">`;
+  node.innerHTML = `<img class="ph-sprite" src="img/sp_${key}.jpg" alt="">`;
 }
 function getSprite2(){
   let n=$("sprite2");
